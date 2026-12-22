@@ -286,36 +286,38 @@ footer small{font-family:var(--f-footer);color:var(--mute);font-size:var(--fs-fo
 <div id="vm" role="dialog" aria-label="Video player"><button class="x" aria-label="Close">×</button><div id="vbox"></div></div>
 <script>
 /* ---------- CONTENT: edit freely ---------- */
-// Each item: [title, role, year, source?, previewFile?]
-// source (optional) = "assets/work/my-video.mp4" (your own file) | "yt:VIDEO_ID" | "vimeo:VIDEO_ID" | unlisted Vimeo: "vimeo:VIDEO_ID/HASH"
-// If you leave source out, the site looks for assets/work/<title-as-slug>.mp4  (e.g. foolad-qom-trailer.mp4)
-// previewFile (optional) = a short, light mp4 that loops silently inside the card; defaults to the source file.
-// thumb (6th, optional) = custom thumbnail image for the card, e.g. "assets/work/my-thumb.jpg" (use "" as 5th item to skip the preview)
-// Optional poster image: assets/work/<slug>.jpg
+// Each item: [title, role, year]
+// Videos are plain files inside the assets/work folder, named after the project title (lowercase, spaces -> "-"):
+//   "Foolad Qom Trailer"  ->  assets/work/foolad-qom-trailer.mp4          the video (opens when the card is clicked)
+//                             assets/work/foolad-qom-trailer.jpg          card thumbnail (optional)
+//                             assets/work/foolad-qom-trailer-preview.mp4  short silent loop in the card (optional)
+// If there is no preview/jpg, the card shows the first frame of the video instead.
+// Optional 4th item = other source: "assets/work/other.mp4" | "yt:VIDEO_ID" | "vimeo:VIDEO_ID" | "vimeo:ID/HASH"
+// Optional 5th item = preview file ("" = none), 6th item = custom thumbnail image.
 const W = {
  portrait:[
-  ["Legendary Game Club Instagram Reels 1","(Editor)",2025,"yt:hZU4cO4hyLw"],
-  ["Legendary Game Club Instagram Reels 2","(Editor)",2025,"yt:Ni9YjnlvU3o"],
-  ["Legendary Game Club Instagram Reels 3","(Editor)",2025,"yt:UL_RXPMr6oM"],
-  ["Legendary Game Club Instagram Reels 4","(Editor)",2025,"yt:pcsl1LqpL4E"],
-  ["Leila Immigration Instagram Reels","(Editor)",2025,"yt:0hK55pPxCE0"],
-  ["NOT Circle Underground Jazz Concert","(Videographer)",2025,"yt:M2t-Goy099k"],
-  ["Hamed Behdad Hilaj","(Motion Graphic)",2023,"yt:NbXfdVPUpxM"],
-  ["Saber Abar Workshop","(Motion Graphic)",2023,"yt:oRm5rhAJROo"]],
+  ["Legendary Game Club Instagram Reels 1","(Editor)",2025],
+  ["Legendary Game Club Instagram Reels 2","(Editor)",2025],
+  ["Legendary Game Club Instagram Reels 3","(Editor)",2025],
+  ["Legendary Game Club Instagram Reels 4","(Editor)",2025],
+  ["Leila Immigration Instagram Reels","(Editor)",2025],
+  ["NOT Circle Underground Jazz Concert","(Videographer)",2025],
+  ["Hamed Behdad Hilaj","(Motion Graphic)",2023],
+  ["Saber Abar Workshop","(Motion Graphic)",2023]],
  landscape:[
-  ["Miami Agency Event Version 1","(Videographer)",2025,"yt:BmCzNwGt5MI"],
-  ["Miami Agency Event Version 2","(Videographer)",2025,"yt:rmhkpgRskqI"],
-  ["Daily Market Teaser","(Director & Editor)",2024,"yt:RzPsa3I6pNU"],
-  ["Artaban Motors Teaser","(Editor)",2024,"yt:-Heis4OWOiM"],
-  ["Daily Andishan Stop Motion","(Director)",2024,"yt:DCPV0itQjHU"],
-  ["Foolad Qom Trailer","(Editor)",2025,"yt:-M0BkknkAq0"],
-  ["Latyan Forest Tree Planting","(Videographer)",2025,"yt:-ZRS8ef13fE"],
-  ["Hattrick Movie Trailer Version 1","(Editor)",2025,"yt:CTHpozwd3To"],
-  ["Hattrick Movie Trailer Version 2","(Editor)",2025,"yt:RVUwifnEIt0"],
-  ["Thirteen Movie Trailer","(Editor)",2025,"yt:11Jz1CYDCN4"],
-  ["Frankenstein Movie Trailer","(Editor)",2025,"yt:5qxGC2WpYUg"],
-  ["In Praise of Solitude","(Editor)",2025,"yt:8L_IMMyBEU8"],
-  ["In Praise of Togetherness","(Editor)",2025,"yt:2NeycMLpG3w"]]
+  ["Miami Agency Event Version 1","(Videographer)",2025],
+  ["Miami Agency Event Version 2","(Videographer)",2025],
+  ["Daily Market Teaser","(Director & Editor)",2024],
+  ["Artaban Motors Teaser","(Editor)",2024],
+  ["Daily Andishan Stop Motion","(Director)",2024],
+  ["Foolad Qom Trailer","(Editor)",2025],
+  ["Latyan Forest Tree Planting","(Videographer)",2025],
+  ["Hattrick Movie Trailer Version 1","(Editor)",2025],
+  ["Hattrick Movie Trailer Version 2","(Editor)",2025],
+  ["Thirteen Movie Trailer","(Editor)",2025],
+  ["Frankenstein Movie Trailer","(Editor)",2025],
+  ["In Praise of Solitude","(Editor)",2025],
+  ["In Praise of Togetherness","(Editor)",2025]]
 };
 const S = [
  ["Directing","Directing stories with intensity, realism, and visual precision. I lead projects from concept to performance, creating grounded and powerful cinematic experiences."],
@@ -336,10 +338,10 @@ document.querySelectorAll("[data-set]").forEach(g=>{
   const grp=g.dataset.set;
   g.innerHTML=W[grp].map((w,i)=>{
     const src=w[3]||`assets/work/${slug(w[0])}.mp4`,m=/^(yt|vimeo):(.+)$/.exec(src);
-    const it={title:w[0],grp,type:m?m[1]:"file",id:m?m[2]:"",src:m?"":src,prev:w[4]||(m?"":src),thumb:w[5]||""};
+    const it={title:w[0],grp,type:m?m[1]:"file",id:m?m[2]:"",src:m?"":src,prev:w[4]!==undefined?w[4]:(m?"":src.replace(/\.mp4$/,"-preview.mp4")),thumb:w[5]||""};
     const n=ITEMS.push(it)-1,poster=it.thumb||`assets/work/${slug(w[0])}.jpg`;
     return `<a class="card" href="#" data-n="${n}" style="--i:${i%5}" aria-label="Play ${w[0]}">
-    <div class="thumb"><img loading="lazy" src="${poster}" alt="${w[0]}" onerror="thumbFallback(this)">${it.prev?`<video muted loop playsinline preload="none" data-src="${it.prev}"></video>`:""}</div>
+    <div class="thumb"><img loading="lazy" src="${poster}" alt="${w[0]}" onerror="thumbFallback(this)">${it.prev?`<video muted loop playsinline preload="none" data-src="${it.prev}"${it.src?` data-full="${it.src}"`:""}></video>`:""}</div>
     <div class="cap"><b>${w[0]}</b>${w[1]}<br><small>${w[2]}</small></div></a>`}).join("");
 });
 
@@ -353,21 +355,25 @@ function thumbFallback(img){
 
 /* preview loops: load + play only while visible, pause when scrolled away */
 const previews=[...document.querySelectorAll(".thumb video")],still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-previews.forEach(v=>{v.muted=true;v.addEventListener("playing",()=>v.classList.add("on"));v.addEventListener("error",()=>v.remove())});
+previews.forEach(v=>{v.muted=true;v.addEventListener("playing",()=>v.classList.add("on"));
+  v.addEventListener("loadeddata",()=>{if(v.dataset.still==="1")v.classList.add("on")});
+  v.addEventListener("error",()=>{
+    if(v.dataset.still!=="1"&&v.dataset.full){v.dataset.still="1";v.removeAttribute("loop");v.preload="metadata";v.src=v.dataset.full+"#t=0.1"}
+    else v.remove()})});
 const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
   v.dataset.vis=e.isIntersecting?"1":"0";
-  if(e.isIntersecting&&!still&&!vm.classList.contains("on")){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause()}),{threshold:.35});
+  if(e.isIntersecting&&!still&&!vm.classList.contains("on")){if(!v.src)v.src=v.dataset.src;if(v.dataset.still!=="1")v.play().catch(()=>{})}else v.pause()}),{threshold:.35});
 previews.forEach(v=>vio.observe(v));
 
 /* full player (sound + controls) */
 const vm=document.getElementById("vm"),vbox=document.getElementById("vbox");
-function closeVM(){vm.classList.remove("on","pt");vbox.innerHTML="";previews.forEach(v=>{if(v.dataset.vis==="1"&&!still)v.play().catch(()=>{})})}
+function closeVM(){vm.classList.remove("on","pt");vbox.innerHTML="";previews.forEach(v=>{if(v.dataset.vis==="1"&&!still&&v.dataset.still!=="1")v.play().catch(()=>{})})}
 document.querySelectorAll(".card[data-n]").forEach(c=>c.addEventListener("click",e=>{
   e.preventDefault();const it=ITEMS[+c.dataset.n];
   previews.forEach(v=>v.pause());
   vbox.innerHTML=it.type==="yt"?`<iframe src="https://www.youtube-nocookie.com/embed/${it.id}?autoplay=1&rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay;fullscreen;picture-in-picture" allowfullscreen title="${it.title}"></iframe>`
    :it.type==="vimeo"?`<iframe src="${vsrc(it.id)}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay;fullscreen" allowfullscreen title="${it.title}"></iframe>`
-   :`<video src="${it.src}" controls autoplay playsinline></video>`;
+   :`<video src="${it.src}" controls autoplay playsinline preload="metadata" onerror="this.outerHTML='<p style=&quot;color:#f1f0ec;font:14px sans-serif;padding:24px;text-align:center&quot;>Video file not found.</p>'"></video>`;
   vm.classList.toggle("pt",it.grp==="portrait");vm.classList.add("on")}));
 vm.querySelector(".x").onclick=closeVM;vm.onclick=e=>{if(e.target===vm)closeVM()};
 addEventListener("keydown",e=>{if(e.key==="Escape"&&vm.classList.contains("on"))closeVM()});
